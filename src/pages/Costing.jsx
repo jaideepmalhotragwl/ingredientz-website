@@ -21,9 +21,9 @@ import { supabase } from '../lib/supabase';
 const EDGE = 'https://eytoryygkxjslfvsqanl.supabase.co/functions/v1/extract-label';
 const COUNTRIES = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Spain', 'Italy', 'Netherlands', 'India', 'UAE', 'Australia', 'Other'];
 const ROLES = ['Owner / CEO', 'Procurement', 'R&D / Formulation', 'Operations', 'Finance', 'Other'];
-const FORMS = { cap: 'Capsule', soft: 'Softgel', tab: 'Tablet', pow: 'Powder / scoop' };
-const UNIT_LBL = { cap: 'Empty capsule, $ each', soft: 'Softgel shell, $ each', tab: 'Tablet coating, $ each', pow: 'Scoop, $ per bottle' };
-const UNIT_WORD = { cap: 'capsules', soft: 'softgels', tab: 'tablets' };
+const FORMS = { cap: 'Capsule', soft: 'Softgel', tab: 'Tablet', gum: 'Gummy', pow: 'Powder / scoop' };
+const UNIT_LBL = { cap: 'Empty capsule, $ each', soft: 'Softgel shell, $ each', tab: 'Tablet coating, $ each', gum: 'Gummy base (pectin/gelatin, sugar, flavour), $ per gummy', pow: 'Scoop, $ per bottle' };
+const UNIT_WORD = { cap: 'capsules', soft: 'softgels', tab: 'tablets', gum: 'gummies' };
 const DEFAULT_ROWS = [{ n: '', mg: '', p: '' }, { n: '', mg: '', p: '' }, { n: '', mg: '', p: '' }];
 
 export default function Costing() {
@@ -104,7 +104,7 @@ export default function Costing() {
       if (!data.ingredients?.length) throw new Error('No ingredients found on this label. Try a clearer image.');
       setRows(data.ingredients.map(i => ({ n: i.ingredient || '', mg: i.mg_per_unit ?? '', p: '' })));
       const df = String(data.dosage_form || '').toLowerCase();
-      const form = df.includes('soft') ? 'soft' : df.includes('tab') ? 'tab' : df.includes('powder') || df.includes('scoop') ? 'pow' : df.includes('cap') ? 'cap' : set.form;
+      const form = df.includes('gumm') ? 'gum' : df.includes('soft') ? 'soft' : df.includes('tab') ? 'tab' : df.includes('powder') || df.includes('scoop') ? 'pow' : df.includes('cap') ? 'cap' : set.form;
       const per = parseInt(String(data.serving_size || '').match(/\d+/)?.[0] || '', 10);
       setSet(s => ({ ...s, form, ups: per > 0 && per < 20 ? per : s.ups }));
       setMeta({ product_name: data.product_name || '', scanned: true });
