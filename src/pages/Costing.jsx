@@ -16,6 +16,7 @@
    ========================================================================= */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 
 const EDGE = 'https://eytoryygkxjslfvsqanl.supabase.co/functions/v1/extract-label';
@@ -42,6 +43,7 @@ export default function Costing() {
   const [form, setForm] = useState({ email: '', phone: '', country: '', role: '' });
   const [enquiryRef, setEnquiryRef] = useState('');
   const fileRef = useRef();
+  const navigate = useNavigate();
 
   // ── maths ─────────────────────────────────────────────────────────────────
   const r = useMemo(() => {
@@ -255,6 +257,7 @@ export default function Costing() {
               <div className="cz-ok">Request received — {enquiryRef}. Our sourcing team will send Ingredientz prices to {contact?.email}.</div>
             ) : null}
             <button className="cz-btn pri wide" onClick={() => need('pdf')} disabled={!who}>Download PDF</button>
+            <button className="cz-btn label wide" disabled={!who} onClick={() => navigate('/label-maker', { state: { fromCosting: true, who, sid, product: meta.product_name, form: set.form, ups: num(set.ups), spb: num(set.spb), lines: rows.map(x => ({ n: x.n, mg: x.mg })) } })}>Next: make the Supplement Facts label →</button>
             <button className="cz-btn ghost wide" onClick={() => need('quote')} disabled={!who || !!enquiryRef || !!busy}>{enquiryRef ? 'Quote requested ✓' : 'Get Ingredientz quote for this formula'}</button>
           </div>
         </aside>
@@ -364,6 +367,7 @@ const CSS = `
 .cz-disc{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.72);background:rgba(255,255,255,.06);border-left:3px solid #C9A84C;border-radius:6px;padding:10px 12px;margin:16px 0 0}
 .cz-ok{background:#E9F5EE;color:#1E7A46;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px;font-weight:600}
 .cz-btn.wide{width:100%;margin-top:12px}
+.cz-btn.label{background:#f4c542;color:#1b1b1b;border-color:#f4c542}
 .cz-btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.25)}
 .cz-modal{position:fixed;inset:0;background:rgba(8,16,32,.6);display:grid;place-items:center;padding:16px;z-index:1000}
 .cz-gate{background:#fff;border-radius:14px;padding:22px;width:min(460px,100%);position:relative;display:grid;gap:10px;max-height:92vh;overflow:auto}
