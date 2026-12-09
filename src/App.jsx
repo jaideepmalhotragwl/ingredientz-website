@@ -15,6 +15,7 @@ import BlogPost from "./pages/BlogPost.jsx";
 import About from "./pages/About.jsx";
 import Contact from "./pages/Contact.jsx";
 import FormulaTool from "./pages/FormulaTool.jsx";
+import Costing from "./pages/Costing.jsx";
 import Unsubscribe from "./pages/Unsubscribe.jsx";
 import "./index.css";
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="/categories" element={<Categories/>}/>
             <Route path="/enquiry" element={<Enquiry lang={lang} cart={cart} onRemoveFromCart={removeFromCart} onClearCart={clearCart}/>}/>
             <Route path="/formula" element={<FormulaTool/>}/>
+            <Route path="/costing" element={<Costing/>}/>
             <Route path="/account" element={<Account/>}/>
             <Route path="/supplier" element={<Supplier/>}/>
             <Route path="/blog" element={<Blog/>}/>
