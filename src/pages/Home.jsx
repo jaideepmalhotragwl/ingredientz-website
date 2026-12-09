@@ -208,6 +208,36 @@ export default function Home({ lang, cart, onAddToCart }) {
             <button type="submit" style={{ background: "#0EA5A0", border: "none", color: "white", padding: "13px 24px", fontSize: 12, fontWeight: 500 }}>{t.searchBtn}</button>
           </form>
 
+          {/* Costing Tool — lead CTA (free supplement costing) */}
+          <style>{`
+            .hc-cost{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:20px;align-items:center;background:linear-gradient(135deg,#1f5f63,#163d57 60%,#14284a);border:2px solid #2dd4bf;border-radius:16px;padding:26px 24px 22px;margin:14px 0 16px;box-shadow:0 18px 50px rgba(45,212,191,.16);text-decoration:none;transition:transform .2s}
+            .hc-cost:hover{transform:translateY(-2px)}
+            .hc-tag{position:absolute;top:-12px;left:22px;background:#f4c542;color:#1b1b1b;font-size:11px;font-weight:700;border-radius:999px;padding:3px 11px;letter-spacing:.03em}
+            .hc-cost ul{margin:10px 0 16px;padding:0;list-style:none;display:grid;gap:3px;font-size:13px;color:rgba(255,255,255,.75)}
+            .hc-cost li::before{content:"✓ ";color:#2dd4bf;font-weight:700}
+            .hc-mini{background:#fff;color:#1b2a44;border-radius:12px;padding:14px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:rotate(2deg)}
+            .hc-mini b{display:block;font-family:'DM Serif Display',serif;font-size:28px;color:#0b8783;line-height:1.1;margin:2px 0 8px;font-weight:400}
+            .hc-mini div{display:flex;justify-content:space-between;border-top:1px solid #e5eaf0;padding:4px 0}
+            @media(max-width:560px){.hc-cost{grid-template-columns:minmax(0,1fr)}.hc-mini{display:none}}
+            @media (prefers-reduced-motion: reduce){.hc-cost{transition:none}}
+          `}</style>
+          <Link to="/costing" className="hc-cost">
+            <span className="hc-tag">NEW · FREE TOOL</span>
+            <div>
+              <div style={{ fontFamily: "'DM Serif Display', serif", fontSize: 26, color: "#fff", lineHeight: 1.15 }}>What does your supplement really cost to make?</div>
+              <div style={{ fontSize: 13, color: "rgba(255,255,255,0.65)", marginTop: 6 }}>Enter your formula and get the full cost in two minutes.</div>
+              <ul><li>Cost per serving, bottle and batch</li><li>Raw-material order quantities with safety margin</li><li>Packaging, labour, overhead and selling price</li></ul>
+              <span style={{ display: "inline-block", background: "#2dd4bf", color: "#06211d", fontSize: 15, fontWeight: 700, padding: "12px 24px", borderRadius: 9 }}>Start free costing →</span>
+            </div>
+            <div className="hc-mini" aria-hidden="true">
+              <span style={{ color: "#6b7a90" }}>Example · 60 caps × 5,000 bottles</span>
+              <b>$2.48</b>
+              <div><span>Per serving</span><span>$0.083</span></div>
+              <div><span>RM to order</span><span>82.5 kg</span></div>
+              <div><span>Sell at 40%</span><span>$4.14</span></div>
+            </div>
+          </Link>
+
           {/* Label to Ingredients — scanning-label CTA */}
           <style>{`
             @keyframes ingScan { 0%,100%{ top:30%; } 50%{ top:70%; } }

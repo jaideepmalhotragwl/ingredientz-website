@@ -56,6 +56,9 @@ export function Navbar({ lang, setLang, cartCount }) {
               onMouseLeave={e=>{e.target.style.color="#0EA5A0";e.target.style.background="transparent";}}>
               {t.formula || "Label to Ingredients"}
             </Link>
+            <Link to="/costing" style={{ color:"#0EA5A0", fontSize:13, fontWeight:700, padding:"6px 4px", borderRadius:6, textDecoration:"none", display:"inline-flex", alignItems:"center", gap:6, whiteSpace:"nowrap" }}>
+              Costing <span style={{ background:"#f4c542", color:"#1b1b1b", fontSize:10, fontWeight:700, borderRadius:999, padding:"1px 6px" }}>NEW</span>
+            </Link>
           </div>
           <div style={{ marginLeft:"auto", display:"flex", gap:8, alignItems:"center" }}>
             {cartCount>0&&(
