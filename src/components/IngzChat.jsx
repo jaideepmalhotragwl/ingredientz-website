@@ -128,7 +128,9 @@ export function IngzChat() {
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
   const [offer, setOffer] = useState(false);
-  const [form, setForm] = useState(null); // null | {name, company, email, product, quantity, err, sending}
+  const [form, setForm] = useState(null); // null | {email, product, quantity, err, sending}
+  const [intro, setIntro] = useState(null); // null | {name, company, err, sending, pending}
+  const [who, setWho] = useState(null);     // { name, company } once the visitor has introduced themselves
   const [product, setProduct] = useState("");
   const [vv, setVv] = useState(null); // the part of the page the visitor actually sees
   const listRef = useRef(null);
@@ -159,11 +161,11 @@ export function IngzChat() {
   useEffect(() => {
     const v = load();
     if (v?.token) {
-      setToken(v.token); setMsgs(v.msgs || []); setStatus(v.status || "ai"); setOffer(!!v.offer);
+      setToken(v.token); setMsgs(v.msgs || []); setStatus(v.status || "ai"); setOffer(!!v.offer); setWho(v.who || null);
       lastId.current = Math.max(0, ...(v.msgs || []).map((m) => m.id || 0));
     }
   }, []);
-  useEffect(() => { if (token) save({ token, msgs: msgs.slice(-60), status, offer }); }, [token, msgs, status, offer]);
+  useEffect(() => { if (token) save({ token, msgs: msgs.slice(-60), status, offer, who }); }, [token, msgs, status, offer, who]);
 
   // Product pages: Ingz knows which product the visitor is looking at.
   useEffect(() => {
@@ -208,28 +210,36 @@ export function IngzChat() {
     return () => clearInterval(t);
   }, [token, status]);
 
-  useEffect(() => { listRef.current?.scrollTo(0, listRef.current.scrollHeight); }, [msgs, busy, form]);
+  useEffect(() => { listRef.current?.scrollTo(0, listRef.current.scrollHeight); }, [msgs, busy, form, intro]);
 
   const add = (list) => {
     lastId.current = Math.max(lastId.current, ...list.map((m) => m.id || 0));
     setMsgs((p) => [...p, ...list]);
   };
 
-  async function ensureSession() {
-    if (token) return token;
-    const r = await call({ action: "start", page_url: window.location.href.slice(0, 300), product: product || undefined });
-    if (r.error) { add([{ id: 0, sender: "ai", body: r.error }]); return null; }
-    setToken(r.token); add(r.messages || []);
-    return r.token;
-  }
-
-  async function openPanel(first) {
+  // Every chat starts with the visitor's name and company — nothing (no price) is shared before that.
+  function openPanel(first) {
     setOpen(true); setPhase("mini");
     try { sessionStorage.setItem("ingz_greeted", "1"); } catch { /* ignore */ }
-    const tk = await ensureSession();
-    if (!tk) return;
+    if (token) { runPending(first, token); return; }
+    setIntro((p) => p ? { ...p, pending: first ?? p.pending } : { name: "", company: "", err: "", sending: false, pending: first });
+  }
+
+  function runPending(first, tk) {
     if (first === "live") startForm();
     else if (first) send(first, tk);
+  }
+
+  async function submitIntro() {
+    if (!intro || intro.sending) return;
+    const name = intro.name.trim(), company = intro.company.trim();
+    if (name.length < 2 || company.length < 2) { setIntro({ ...intro, err: "Please add your name and company." }); return; }
+    setIntro({ ...intro, sending: true, err: "" });
+    const r = await call({ action: "start", page_url: window.location.href.slice(0, 300), product: product || undefined, name, company });
+    if (r.error || !r.token) { setIntro({ ...intro, sending: false, err: r.error || "Please try again." }); return; }
+    const pending = intro.pending;
+    setIntro(null); setWho({ name, company }); setToken(r.token); add(r.messages || []);
+    runPending(pending, r.token);
   }
 
   async function send(value, tk = token) {
@@ -248,16 +258,16 @@ export function IngzChat() {
 
   function startForm() {
     setOffer(false);
-    setForm({ name: "", company: "", email: "", product: product || "", quantity: "", err: "", sending: false });
+    setForm({ email: "", product: product || "", quantity: "", err: "", sending: false });
   }
 
   async function submitForm(mode) {
     if (!form || form.sending) return;
-    if (!form.name.trim() || !form.company.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
-      setForm({ ...form, err: "Please add your name, company and a valid work email." }); return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      setForm({ ...form, err: "Please add a valid work email." }); return;
     }
     setForm({ ...form, sending: true, err: "" });
-    const r = await call({ action: "connect", token, mode, ...form });
+    const r = await call({ action: "connect", token, mode, name: who?.name, company: who?.company, email: form.email, product: form.product, quantity: form.quantity });
     if (r.error) { setForm({ ...form, sending: false, err: r.error }); return; }
     setForm(null);
     add([{ id: 0, sender: "visitor", body: mode === "live" ? "Chat live with sales" : "Please email me" }, ...(r.messages || [])]);
@@ -323,14 +333,22 @@ export function IngzChat() {
                     {m.body}
                   </div>
             )}
+            {intro && (
+              <div className="izf">
+                <div style={{ fontSize: 15, color: "#0D1F3C", fontWeight: 700 }}>Hi, I'm Ingz! 👋</div>
+                <div style={{ fontSize: 14, color: "#64748b", marginTop: 4 }}>Before we start, may I have your name and company?</div>
+                <label htmlFor="izi-name">Your name</label>
+                <input id="izi-name" autoComplete="name" value={intro.name} onChange={(e) => setIntro({ ...intro, name: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") submitIntro(); }} />
+                <label htmlFor="izi-co">Company</label>
+                <input id="izi-co" autoComplete="organization" value={intro.company} onChange={(e) => setIntro({ ...intro, company: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") submitIntro(); }} />
+                {intro.err && <div className="err">{intro.err}</div>}
+                <div className="row"><button className="go" disabled={intro.sending} onClick={submitIntro}>{intro.sending ? "Starting…" : "Start chat"}</button></div>
+              </div>
+            )}
             {busy && <div className="izm ai"><span className="iz-typing"><i /><i /><i /></span></div>}
             {form && (
               <div className="izf">
-                <div style={{ fontSize: 14, color: "#0D1F3C", fontWeight: 600 }}>So our sales team knows who they're talking to:</div>
-                <label htmlFor="izf-name">Your name</label>
-                <input id="izf-name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-                <label htmlFor="izf-co">Company</label>
-                <input id="izf-co" autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
+                <div style={{ fontSize: 14, color: "#0D1F3C", fontWeight: 600 }}>Where should our sales team reach you{who ? `, ${who.name.split(" ")[0]}` : ""}?</div>
                 <label htmlFor="izf-em">Work email</label>
                 <input id="izf-em" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 <label htmlFor="izf-pr">Product</label>
@@ -353,12 +371,12 @@ export function IngzChat() {
           <div className="izp-i">
             <input
               placeholder={status === "live" ? `Message ${rep || "our team"}…` : "Ask Ingz about an ingredient…"}
-              value={text} maxLength={1000}
+              value={text} maxLength={1000} disabled={!token}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") send(); }}
               aria-label="Your message"
             />
-            <button aria-label="Send" onClick={() => send()}>➤</button>
+            <button aria-label="Send" disabled={!token} onClick={() => send()}>➤</button>
           </div>
           <div className="izp-foot">AI assistant · price figures are indicative ranges, not quotes</div>
         </div>
