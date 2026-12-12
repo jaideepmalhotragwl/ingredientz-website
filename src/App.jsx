@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Navbar } from "./components/Navbar.jsx";
 import { Footer } from "./components/Footer.jsx";
 import { PriceTicker } from "./components/PriceTicker.jsx";
+import { IngzChat } from "./components/IngzChat.jsx";
 import Home from "./pages/Home.jsx";
 import Products from "./pages/Products.jsx";
 import ProductDetail from "./pages/ProductDetail.jsx";
@@ -63,6 +64,8 @@ export default function App() {
         <Footer/>
         {/* Fixed bottom market price ticker — ready stock + price ranges */}
         <PriceTicker/>
+        {/* Ingz customer service assistant (hidden from the public while chat test mode is on) */}
+        <IngzChat/>
       </div>
     </BrowserRouter>
   );
