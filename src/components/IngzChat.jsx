@@ -118,6 +118,7 @@ const CSS = `
 export function IngzChat() {
   const location = useLocation();
   const [enabled, setEnabled] = useState(false);
+  const [liveChat, setLiveChat] = useState(false); // true once the CRM Live Chat screen is switched on
   const [phase, setPhase] = useState("hidden"); // hidden | greet | mini
   const [wave, setWave] = useState(false);
   const [open, setOpen] = useState(false);
@@ -142,7 +143,7 @@ export function IngzChat() {
     try { if (q === "1") localStorage.setItem("ingz_preview", "1"); if (q === "0") localStorage.removeItem("ingz_preview"); } catch { /* ignore */ }
     let preview = false;
     try { preview = localStorage.getItem("ingz_preview") === "1"; } catch { /* ignore */ }
-    call({ action: "config" }).then((c) => setEnabled(!c.error && (!c.test_mode || preview)));
+    call({ action: "config" }).then((c) => { setEnabled(!c.error && (!c.test_mode || preview)); setLiveChat(!!c.live_chat); });
   }, [location.search]);
 
   // Anchor Ingz to the visible screen, not the page layout. On phones the site's layout is
@@ -270,7 +271,7 @@ export function IngzChat() {
     const r = await call({ action: "connect", token, mode, name: who?.name, company: who?.company, email: form.email, product: form.product, quantity: form.quantity });
     if (r.error) { setForm({ ...form, sending: false, err: r.error }); return; }
     setForm(null);
-    add([{ id: 0, sender: "visitor", body: mode === "live" ? "Chat live with sales" : "Please email me" }, ...(r.messages || [])]);
+    add([{ id: 0, sender: "visitor", body: mode === "live" && liveChat ? "Chat live with sales" : "Please have your sales team contact me" }, ...(r.messages || [])]);
     if (r.status) setStatus(r.status);
   }
 
@@ -304,7 +305,7 @@ export function IngzChat() {
             <div className="iz-chips">
               <button onClick={() => openPanel("I'm looking for an ingredient")}>Find an ingredient</button>
               <button onClick={() => openPanel("I'd like to request a sample")}>Request a sample</button>
-              <button className="p" onClick={() => openPanel("live")}>Chat live with sales</button>
+              <button className="p" onClick={() => openPanel("live")}>{liveChat ? "Chat live with sales" : "Talk to sales"}</button>
             </div>
           </div>
           <div className="iz-wrap">
@@ -356,15 +357,21 @@ export function IngzChat() {
                 <label htmlFor="izf-q">Quantity (optional)</label>
                 <input id="izf-q" placeholder="e.g. 500 kg" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
                 {form.err && <div className="err">{form.err}</div>}
-                <div className="row">
-                  <button className="go" disabled={form.sending} onClick={() => submitForm("live")}>{form.sending ? "Connecting…" : "Chat live now"}</button>
-                  <button className="alt" disabled={form.sending} onClick={() => submitForm("save")}>Just email me</button>
-                </div>
+                {liveChat ? (
+                  <div className="row">
+                    <button className="go" disabled={form.sending} onClick={() => submitForm("live")}>{form.sending ? "Connecting…" : "Chat live now"}</button>
+                    <button className="alt" disabled={form.sending} onClick={() => submitForm("save")}>Just email me</button>
+                  </div>
+                ) : (
+                  <div className="row">
+                    <button className="go" disabled={form.sending} onClick={() => submitForm("save")}>{form.sending ? "Sending…" : "Send to our sales team"}</button>
+                  </div>
+                )}
               </div>
             )}
             {!form && offer && canConnect && (
               <div className="iz-chips" style={{ margin: "2px 0 10px" }}>
-                <button className="p" onClick={startForm}>Chat live with sales</button>
+                <button className="p" onClick={startForm}>{liveChat ? "Chat live with sales" : "Talk to our sales team"}</button>
               </div>
             )}
           </div>
