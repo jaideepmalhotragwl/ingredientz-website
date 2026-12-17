@@ -24,7 +24,8 @@ export function Footer() {
                 {[
                   ["🇺🇸","Registered Office","Ingredientz Inc, 8 The Green, Ste A, Dover, DE 19901, USA"],
                   ["🇺🇸","Warehouse — MA","705 Pleasant Street, Lee, MA 01238, USA"],
-                  ["🇺🇸","Warehouse — CA","2855 S East Ave, Fresno, CA 93725-1908, USA"],
+                  ["🇺🇸","CA Warehouse 1","2855 S East Ave, Fresno, CA 93725-1908, USA"],
+                  ["🇺🇸","CA Warehouse 2","22420 Temescal Canyon Rd, Suite A, Corona, CA 92883, USA"],
                   ["🇮🇳","India","Mumbai · Indore · Haridwar"],
                   ["🇩🇪","Europe","Cologne, Germany"],
                   ["🇭🇰","Asia","Hong Kong"],
