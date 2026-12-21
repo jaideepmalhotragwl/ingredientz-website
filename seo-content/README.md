@@ -26,7 +26,7 @@ All fields are optional except `slug`.
 | `faqs` | List of `{ "q": ..., "a": ... }`. Also written as FAQ markup |
 | `cta` | Line above the final Request a Quote button |
 | `related_links` | Hand-picked links, `{ "href": ..., "label": ... }`. Shown first in Related products; automatic links fill the rest, up to six in total |
-| `price_from_usd` | A real published "from" price per unit. Adds a price to the product markup. Leave out unless the price is public |
+| `price_from_usd` | A real published "from" price per unit. Turns on the product markup Google uses for price listings; without it the page carries no product markup. Leave out unless the price is public |
 
 A bullet is either a plain string or a `[bold label, text]` pair.
 A table has `columns` and `rows`. A row with only a label and one value
