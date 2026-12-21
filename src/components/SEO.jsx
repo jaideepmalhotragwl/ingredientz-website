@@ -79,27 +79,20 @@ export function SEO({ title, description, keywords, image, url, type = "website"
 
     // Structured data
     if (product) {
-      // Product schema
+      // No Product schema here: Google only accepts Product markup that
+      // carries a price, and prices are quoted, not published. A plain
+      // WebPage entry describes the page instead.
       setJsonLd({
         "@context": "https://schema.org",
-        "@type": "Product",
+        "@type": "WebPage",
         "name": product.name,
         "description": product.short_description || desc,
-        "image": Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : img,
-        "brand": { "@type": "Brand", "name": "Ingredientz" },
-        "category": product.product_categories?.name || "Nutraceutical Ingredients",
-        "offers": {
-          "@type": "Offer",
-          "availability": "https://schema.org/InStock",
-          "priceCurrency": "USD",
-          "seller": {
-            "@type": "Organization",
-            "name": "Ingredientz Inc",
-            "url": SITE_URL
-          }
-        },
-        ...(product.cas_number && { "identifier": product.cas_number }),
-        ...(product.tags && { "keywords": product.tags.join(", ") }),
+        "url": pageUrl,
+        "publisher": {
+          "@type": "Organization",
+          "name": "Ingredientz Inc",
+          "url": SITE_URL
+        }
       });
     } else if (category) {
       // Category schema

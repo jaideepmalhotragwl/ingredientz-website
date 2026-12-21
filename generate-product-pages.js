@@ -140,8 +140,13 @@ export function renderPage(p, { seo = null, related = [] } = {}) {
   const metaDesc = (seo && seo.meta_description) || defaultMeta;
   const keywords = `${name}, ${name} wholesale, ${name} bulk supplier, ${name} manufacturer, ${cat.toLowerCase()} supplier${tags.length ? ", " + tags.join(", ") : ""}, nutraceutical ingredients wholesale`;
 
-  // Product JSON-LD (mirrors the Product schema in SEO.jsx)
-  const ld = {
+  // Product JSON-LD. Google only accepts Product markup that carries a price,
+  // so it is written only when the SEO content file gives a real published
+  // "from" price (never invented). Without one the page has no Product markup,
+  // which keeps Search Console free of "Product snippets" and "Merchant
+  // listings" errors. "In stock" is stated only when the product record says so.
+  const priceFrom = seo && Number(seo.price_from_usd) > 0 ? String(seo.price_from_usd) : null;
+  const ld = priceFrom ? {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": name,
@@ -152,16 +157,15 @@ export function renderPage(p, { seo = null, related = [] } = {}) {
     "url": pageUrl,
     "offers": {
       "@type": "Offer",
-      "availability": "https://schema.org/InStock",
+      ...(p.ready_stock === true ? { "availability": "https://schema.org/InStock" } : {}),
       "priceCurrency": "USD",
-      // Google needs a price here. It is only added when the SEO content file
-      // gives a real published "from" price; it is never invented.
-      ...(seo && Number(seo.price_from_usd) > 0 ? { "price": String(seo.price_from_usd), "url": pageUrl } : {}),
+      "price": priceFrom,
+      "url": pageUrl,
       "seller": { "@type": "Organization", "name": "Ingredientz Inc", "url": SITE_URL }
     },
     ...(p.cas_number ? { "identifier": p.cas_number } : {}),
     ...(tags.length ? { "keywords": tags.join(", ") } : {})
-  };
+  } : null;
 
   // Breadcrumb JSON-LD (helps Google render the trail)
   const breadcrumbLd = {
@@ -325,8 +329,8 @@ export function renderPage(p, { seo = null, related = [] } = {}) {
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
-<script type="application/ld+json">${jsonLd(ld)}</script>
-<script type="application/ld+json">${jsonLd(breadcrumbLd)}</script>${faqLd ? `
+${ld ? `<script type="application/ld+json">${jsonLd(ld)}</script>
+` : ""}<script type="application/ld+json">${jsonLd(breadcrumbLd)}</script>${faqLd ? `
 <script type="application/ld+json">${jsonLd(faqLd)}</script>` : ""}
 <style>
   :root{--navy:#0D1F3C;--teal:#6FE5C8;--ink:#0D1F3C;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--blue:#1877F2;}
